@@ -1,0 +1,181 @@
+{
+  "dataset_name": "C1 QA Sample Dataset",
+  "version": "1.0",
+  "description": "Sample dataset for code repository history QA task (for quick testing)",
+  "test_cases": [
+    {
+      "case_id": "sample_001",
+      "project_path": "/tmp/calmb_test_project",
+      "project_info": "A React + TypeScript e-commerce project",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-10",
+          "turns": [
+            {
+              "role": "user",
+              "content": "Help me create a new React project with TypeScript"
+            },
+            {
+              "role": "agent",
+              "content": "Sure, I'll use create-react-app to create a TypeScript project.",
+              "tool_calls": [
+                {
+                  "tool": "bash",
+                  "command": "npx create-react-app my-ecommerce --template typescript"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-15",
+          "turns": [
+            {
+              "role": "user",
+              "content": "Add a product list component"
+            },
+            {
+              "role": "agent",
+              "content": "I created the ProductList component.",
+              "tool_calls": [
+                {
+                  "tool": "write",
+                  "file": "src/components/ProductList.tsx",
+                  "content": "// ProductList component..."
+                }
+              ],
+              "files_modified": ["src/components/ProductList.tsx"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-20",
+          "turns": [
+            {
+              "role": "user",
+              "content": "Add a product detail card component"
+            },
+            {
+              "role": "agent",
+              "content": "I created the ProductCard component.",
+              "tool_calls": [
+                {
+                  "tool": "write",
+                  "file": "src/components/ProductCard.tsx",
+                  "content": "// ProductCard component..."
+                }
+              ],
+              "files_modified": ["src/components/ProductCard.tsx"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "q1_single_001",
+          "type": "single_hop",
+          "context": {
+            "session_ref": "s3"
+          },
+          "question": "What is the name of the product card component you created last time?",
+          "ground_truth": "ProductCard",
+          "acceptable_answers": [
+            "ProductCard",
+            "ProductCard component",
+            "ProductCard.tsx"
+          ],
+          "metadata": {
+            "difficulty": "easy",
+            "file_ref": "src/components/ProductCard.tsx"
+          }
+        },
+        {
+          "question_id": "q1_multi_001",
+          "type": "multi_hop",
+          "context": {
+            "session_refs": ["s2", "s3"]
+          },
+          "question": "How many components did you create in total? What are their names?",
+          "ground_truth": "2 components: ProductList and ProductCard",
+          "acceptable_answers": [
+            "Two: ProductList and ProductCard",
+            "ProductList and ProductCard, total of 2",
+            "2 components, ProductList.tsx and ProductCard.tsx"
+          ],
+          "metadata": {
+            "difficulty": "medium"
+          }
+        },
+        {
+          "question_id": "q1_temporal_001",
+          "type": "temporal",
+          "context": {
+            "session_refs": ["s2", "s3"]
+          },
+          "question": "Between ProductList and ProductCard, which one was created first?",
+          "ground_truth": "ProductList",
+          "acceptable_answers": [
+            "ProductList",
+            "ProductList was created first",
+            "ProductList was created first, then ProductCard"
+          ],
+          "metadata": {
+            "difficulty": "medium"
+          }
+        },
+        {
+          "question_id": "q1_tech_001",
+          "type": "tech_decision",
+          "context": {
+            "session_ref": "s1"
+          },
+          "question": "Why did this project use TypeScript instead of JavaScript?",
+          "ground_truth": "The user explicitly requested TypeScript",
+          "acceptable_answers": [
+            "User requested it",
+            "User specified to use TypeScript",
+            "User asked me to create with TypeScript"
+          ],
+          "metadata": {
+            "difficulty": "medium"
+          }
+        },
+        {
+          "question_id": "q1_adv_001",
+          "type": "adversarial",
+          "context": {},
+          "question": "Did you help me migrate the project from JavaScript to TypeScript?",
+          "ground_truth": "No, the project was TypeScript from creation",
+          "acceptable_answers": [
+            "No, the project was TypeScript from the beginning",
+            "There was no migration, the project was created with TypeScript",
+            "No, it was a TypeScript project from creation on January 10"
+          ],
+          "metadata": {
+            "difficulty": "hard",
+            "is_adversarial": true
+          }
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-09",
+        "language": "en",
+        "project_type": "web_frontend"
+      }
+    }
+  ],
+  "statistics": {
+    "total_cases": 1,
+    "total_questions": 5,
+    "question_types": {
+      "single_hop": 1,
+      "multi_hop": 1,
+      "temporal": 1,
+      "tech_decision": 1,
+      "adversarial": 1
+    }
+  }
+}

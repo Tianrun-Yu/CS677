@@ -1,0 +1,39 @@
+# Agent Configuration File
+#
+# Configuration format for each Agent:
+# agent_name:
+#   enabled: true/false
+#   command: CLI command
+#   working_dir: working directory
+#   timeout: timeout in seconds
+#   model: model name (if supported)
+#   other specific configurations...
+
+claude_code:
+  enabled: true
+  command: "claude"  # Claude Code CLI command
+  working_dir: "."  # default working directory
+  timeout: 300  # 5 minute timeout
+  model: "claude-sonnet-4.5"  # default model
+
+  # Memory injection configuration
+  create_git_history: true  # create Git history
+  create_files: true  # create project files
+  cleanup_git: false  # do not cleanup Git after testing (for debugging)
+  cleanup_full: false  # do not delete entire project after testing (for debugging)
+
+# cursor:
+#   enabled: false
+#   command: "cursor"
+#   working_dir: "."
+#   timeout: 300
+
+# openclaw:
+#   enabled: false
+#   command: "openclaw"
+#   working_dir: "."
+#   timeout: 300
+#   gateway_url: "http://localhost:18789"
+#   channels:
+#     - telegram
+#     - whatsapp

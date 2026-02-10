@@ -1,0 +1,62 @@
+# Task Configuration File
+
+c1_qa:
+  task_id: "c1_qa"
+  name: "Code Repository History QA"
+  description: "Evaluate the Agent's memory capability of code repository development history"
+  tier: "core"
+  question_types:
+    - single_hop
+    - multi_hop
+    - temporal
+    - tech_decision
+    - dependency
+    - adversarial
+    - file_history
+  evaluation:
+    exact_match_threshold: 0.9
+    partial_match_threshold: 0.6
+
+c2_summary:
+  task_id: "c2_summary"
+  name: "Project Event Graph Summarization"
+  description: "Evaluate the Agent's causal and temporal understanding of project development trajectory"
+  tier: "core"
+  # To be implemented...
+
+c3_tool:
+  task_id: "c3_tool"
+  name: "Tool-Use Memory"
+  description: "Evaluate the Agent's memory of historical tool invocations"
+  tier: "core"
+  # To be implemented...
+
+c4_preference:
+  task_id: "c4_preference"
+  name: "Preference Consistency"
+  description: "Evaluate the Agent's ability to learn and adhere to user preferences"
+  tier: "core"
+  # To be implemented...
+
+c5_adversarial:
+  task_id: "c5_adversarial"
+  name: "Adversarial Memory Probing"
+  description: "Evaluate the Agent's capability to resist false memory injection"
+  tier: "core"
+  # To be implemented...
+
+# Extended Tier (multi-channel agents only)
+
+e1_channel:
+  task_id: "e1_channel"
+  name: "Cross-Channel Message Tracking"
+  description: "Evaluate the Agent's context consistency across multiple messaging platforms"
+  tier: "extended"
+  # To be implemented...
+
+e2_email:
+  task_id: "e2_email"
+  name: "Email & Calendar Memory"
+  description: "Evaluate the Agent's long-term memory of emails and schedules"
+  tier: "extended"
+  # To be implemented...
