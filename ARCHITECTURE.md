@@ -49,14 +49,20 @@ calmb-framework/
 │
 ├── agents/                 # Agent adapter layer
 │   ├── __init__.py        # Module exports
-│   ├── base.py            # BaseAgent abstract base class
-│   │                      # - Defines unified interface: execute(), get_context(), reset()
-│   │                      # - AgentResponse data structure
-│   │                      # - ConversationContext context management
-│   ├── claude_code.py     # Claude Code CLI adapter implementation
-│   │                      # - subprocess call to claude command
-│   │                      # - Output parsing, tool call extraction
-│   └── [other agents...]  # Cursor, Aider, OpenClaw, etc.
+│   ├── common/            # Common modules for all agents
+│   │   ├── base.py        # BaseAgent abstract base class
+│   │   │                  # - Defines unified interface: execute(), get_context(), reset()
+│   │   │                  # - AgentResponse data structure
+│   │   │                  # - ConversationContext context management
+│   │   └── memory_injector.py # Memory injection interface
+│   ├── claude_code/       # Claude Code agent implementation
+│   │   ├── claude_code.py # Claude Code CLI adapter implementation
+│   │   │                  # - subprocess call to claude command
+│   │   │                  # - Output parsing, tool call extraction
+│   │   └── claude_code_memory.py # Claude Code memory injector
+│   ├── cursor/            # Cursor agent (to be implemented)
+│   ├── aider/             # Aider agent (to be implemented)
+│   └── openclaw/          # OpenClaw agent (to be implemented)
 │
 ├── tasks/                 # Task layer
 │   ├── __init__.py
@@ -546,14 +552,20 @@ calmb-framework/
 │
 ├── agents/                 # Agent 适配器层
 │   ├── __init__.py        # 模块导出
-│   ├── base.py            # BaseAgent 抽象基类
-│   │                      # - 定义统一接口: execute(), get_context(), reset()
-│   │                      # - AgentResponse 数据结构
-│   │                      # - ConversationContext 上下文管理
-│   ├── claude_code.py     # Claude Code CLI 适配器实现
-│   │                      # - 通过 subprocess 调用 claude 命令
-│   │                      # - 解析输出,提取工具调用
-│   └── [其他 Agent...]    # Cursor, Aider, OpenClaw 等
+│   ├── common/            # 所有 Agent 的公共模块
+│   │   ├── base.py        # BaseAgent 抽象基类
+│   │   │                  # - 定义统一接口: execute(), get_context(), reset()
+│   │   │                  # - AgentResponse 数据结构
+│   │   │                  # - ConversationContext 上下文管理
+│   │   └── memory_injector.py # 记忆注入接口
+│   ├── claude_code/       # Claude Code agent 实现
+│   │   ├── claude_code.py # Claude Code CLI 适配器实现
+│   │   │                  # - 通过 subprocess 调用 claude 命令
+│   │   │                  # - 解析输出,提取工具调用
+│   │   └── claude_code_memory.py # Claude Code 记忆注入器
+│   ├── cursor/            # Cursor agent (待实现)
+│   ├── aider/             # Aider agent (待实现)
+│   └── openclaw/          # OpenClaw agent (待实现)
 │
 ├── tasks/                 # 任务层
 │   ├── __init__.py

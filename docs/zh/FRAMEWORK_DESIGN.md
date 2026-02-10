@@ -140,7 +140,7 @@ class BaseEvaluator(ABC):
 
 2. TestRunner 初始化
    - 加载配置文件 (configs/*.yaml)
-   - 创建 Agent 实例 (agents/claude_code.py)
+   - 创建 Agent 实例 (agents/claude_code/claude_code.py)
    - 创建 Task 实例 (tasks/c1_qa.py)
 
 3. Task 加载数据集

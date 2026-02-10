@@ -64,7 +64,7 @@ Test execution
 ### 2. Memory Injector Interface
 
 ```python
-# agents/memory_injector.py
+# agents/common/memory_injector.py
 
 from abc import ABC, abstractmethod
 from typing import Dict, List, Any
@@ -107,7 +107,7 @@ class MemoryInjector(ABC):
 Claude Code uses project directory + `.claude/` to store sessions:
 
 ```python
-# agents/claude_code_memory.py
+# agents/claude_code/claude_code_memory.py
 
 class ClaudeCodeMemoryInjector(MemoryInjector):
     """Claude Code Memory Injector"""
@@ -251,7 +251,7 @@ class OpenClawMemoryInjector(MemoryInjector):
 ### 5. Integration into BaseAgent
 
 ```python
-# agents/base.py
+# agents/common/base.py
 
 class BaseAgent(ABC):
     def __init__(self, config: Dict[str, Any]):
@@ -286,9 +286,9 @@ class BaseAgent(ABC):
 ### 6. Integration into Claude Code Agent
 
 ```python
-# agents/claude_code.py
+# agents/claude_code/claude_code.py
 
-from .claude_code_memory import ClaudeCodeMemoryInjector
+from agents.claude_code.claude_code_memory import ClaudeCodeMemoryInjector
 
 class ClaudeCodeAgent(BaseAgent):
     def _create_memory_injector(self) -> MemoryInjector:

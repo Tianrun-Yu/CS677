@@ -12,7 +12,7 @@
 
 ## 步骤 1: 创建 Agent 适配器
 
-在 `agents/` 目录下创建新文件，例如 `agents/cursor.py`：
+在 `agents/` 目录下创建新目录，例如 `agents/cursor/`，然后创建文件 `agents/cursor/cursor.py`：
 
 ```python
 """
@@ -21,7 +21,7 @@ Cursor Agent Adapter
 
 import subprocess
 from typing import Dict, List, Optional, Any
-from .base import BaseAgent, AgentResponse, ConversationContext
+from agents.common.base import BaseAgent, AgentResponse, ConversationContext
 
 
 class CursorAgent(BaseAgent):
@@ -166,7 +166,7 @@ cursor:
 
 ```python
 # 在文件顶部导入
-from agents.cursor import CursorAgent
+from agents.cursor.cursor import CursorAgent
 
 # 在 AVAILABLE_AGENTS 字典中添加
 AVAILABLE_AGENTS = {
@@ -241,7 +241,7 @@ def _extract_tool_calls(self, output: str) -> List[Dict[str, Any]]:
 OpenClaw 比较特殊，因为它支持多通道（Extended Tier）：
 
 ```python
-# agents/openclaw.py
+# agents/openclaw/openclaw.py
 
 class OpenClawAgent(BaseAgent):
     """OpenClaw 多通道代理适配器"""
@@ -317,4 +317,4 @@ class OpenClawAgent(BaseAgent):
 
 ---
 
-有问题？查看现有的 Agent 实现（如 `claude_code.py`）或提交 Issue。
+有问题？查看现有的 Agent 实现（如 `agents/claude_code/claude_code.py`）或提交 Issue。

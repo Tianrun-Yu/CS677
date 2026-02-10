@@ -140,7 +140,7 @@ class BaseEvaluator(ABC):
 
 2. TestRunner initialization
    - Load config files (configs/*.yaml)
-   - Create Agent instance (agents/claude_code.py)
+   - Create Agent instance (agents/claude_code/claude_code.py)
    - Create Task instance (tasks/c1_qa.py)
 
 3. Task loads dataset

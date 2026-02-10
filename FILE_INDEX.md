@@ -28,13 +28,15 @@ This document lists all files created in the framework and their purposes.
 | File | Status | Description |
 |------|--------|-------------|
 | `__init__.py` | ✅ Complete | Module exports |
-| `base.py` | ✅ Complete | `BaseAgent` abstract base class<br>- `AgentResponse` data structure<br>- `ConversationContext` context management |
-| `claude_code.py` | ✅ Complete | Claude Code CLI adapter<br>- subprocess calls<br>- Output parsing<br>- Tool call extraction |
+| `common/base.py` | ✅ Complete | `BaseAgent` abstract base class<br>- `AgentResponse` data structure<br>- `ConversationContext` context management |
+| `common/memory_injector.py` | ✅ Complete | Memory injection interface |
+| `claude_code/claude_code.py` | ✅ Complete | Claude Code CLI adapter<br>- subprocess calls<br>- Output parsing<br>- Tool call extraction |
+| `claude_code/claude_code_memory.py` | ✅ Complete | Claude Code memory injector |
 
 **To be added**:
-- `cursor.py` - Cursor Agent
-- `aider.py` - Aider Agent
-- `openclaw.py` - OpenClaw Agent
+- `cursor/` - Cursor Agent (directory for future implementation)
+- `aider/` - Aider Agent (directory for future implementation)
+- `openclaw/` - OpenClaw Agent (directory for future implementation)
 
 ### tasks/ - Evaluation Tasks
 
@@ -168,8 +170,12 @@ This directory is automatically created at runtime, containing:
 ```
 run_test.py
 ├── agents/
-│   ├── base.py
-│   └── claude_code.py (depends on base.py)
+│   ├── common/
+│   │   ├── base.py
+│   │   └── memory_injector.py
+│   └── claude_code/
+│       ├── claude_code.py (depends on common/base.py)
+│       └── claude_code_memory.py (depends on common/memory_injector.py)
 ├── tasks/
 │   ├── base.py
 │   └── c1_qa.py (depends on base.py)
@@ -202,7 +208,7 @@ datasets/
 
 1. ✅ Complete C2 task implementation (`tasks/c2_summary.py` + evaluator)
 2. ✅ Create C2 sample dataset (`datasets/samples/c2_summary_sample.json`)
-3. ✅ Implement Cursor Agent (`agents/cursor.py`)
+3. ✅ Implement Cursor Agent (`agents/cursor/`)
 4. ✅ Create complete C1 dataset (100+ questions)
 
 ### Medium Priority (Enhanced Features)
@@ -260,13 +266,15 @@ datasets/
 | 文件 | 状态 | 说明 |
 |------|------|------|
 | `__init__.py` | ✅ 完成 | 模块导出 |
-| `base.py` | ✅ 完成 | `BaseAgent` 抽象基类<br>- `AgentResponse` 数据结构<br>- `ConversationContext` 上下文管理 |
-| `claude_code.py` | ✅ 完成 | Claude Code CLI 适配器<br>- subprocess 调用<br>- 输出解析<br>- 工具调用提取 |
+| `common/base.py` | ✅ 完成 | `BaseAgent` 抽象基类<br>- `AgentResponse` 数据结构<br>- `ConversationContext` 上下文管理 |
+| `common/memory_injector.py` | ✅ 完成 | 记忆注入接口 |
+| `claude_code/claude_code.py` | ✅ 完成 | Claude Code CLI 适配器<br>- subprocess 调用<br>- 输出解析<br>- 工具调用提取 |
+| `claude_code/claude_code_memory.py` | ✅ 完成 | Claude Code 记忆注入器 |
 
 **待添加**:
-- `cursor.py` - Cursor Agent
-- `aider.py` - Aider Agent
-- `openclaw.py` - OpenClaw Agent
+- `cursor/` - Cursor Agent (目录待实现)
+- `aider/` - Aider Agent (目录待实现)
+- `openclaw/` - OpenClaw Agent (目录待实现)
 
 ### tasks/ - 评估任务
 
@@ -400,8 +408,12 @@ datasets/
 ```
 run_test.py
 ├── agents/
-│   ├── base.py
-│   └── claude_code.py (依赖 base.py)
+│   ├── common/
+│   │   ├── base.py
+│   │   └── memory_injector.py
+│   └── claude_code/
+│       ├── claude_code.py (依赖 common/base.py)
+│       └── claude_code_memory.py (依赖 common/memory_injector.py)
 ├── tasks/
 │   ├── base.py
 │   └── c1_qa.py (依赖 base.py)
@@ -434,7 +446,7 @@ datasets/
 
 1. ✅ 完成 C2 任务实现 (`tasks/c2_summary.py` + evaluator)
 2. ✅ 创建 C2 示例数据集 (`datasets/samples/c2_summary_sample.json`)
-3. ✅ 实现 Cursor Agent (`agents/cursor.py`)
+3. ✅ 实现 Cursor Agent (`agents/cursor/`)
 4. ✅ 创建完整 C1 数据集 (100+ 问题)
 
 ### 中优先级 (增强功能)

@@ -12,7 +12,7 @@ Adding a new Agent requires 3 steps:
 
 ## Step 1: Create Agent Adapter
 
-Create a new file in the `agents/` directory, for example `agents/cursor.py`:
+Create a new directory in the `agents/` directory, for example `agents/cursor/`, and create a file `agents/cursor/cursor.py`:
 
 ```python
 """
@@ -21,7 +21,7 @@ Cursor Agent Adapter
 
 import subprocess
 from typing import Dict, List, Optional, Any
-from .base import BaseAgent, AgentResponse, ConversationContext
+from agents.common.base import BaseAgent, AgentResponse, ConversationContext
 
 
 class CursorAgent(BaseAgent):
@@ -166,7 +166,7 @@ Import and register your Agent in `scripts/run_test.py`:
 
 ```python
 # Import at the top of the file
-from agents.cursor import CursorAgent
+from agents.cursor.cursor import CursorAgent
 
 # Add to the AVAILABLE_AGENTS dictionary
 AVAILABLE_AGENTS = {
@@ -241,7 +241,7 @@ def _extract_tool_calls(self, output: str) -> List[Dict[str, Any]]:
 OpenClaw is special because it supports multi-channel (Extended Tier):
 
 ```python
-# agents/openclaw.py
+# agents/openclaw/openclaw.py
 
 class OpenClawAgent(BaseAgent):
     """OpenClaw multi-channel agent adapter"""
@@ -317,4 +317,4 @@ After completing your Agent adapter, feel free to submit a PR to the main reposi
 
 ---
 
-Questions? Check existing Agent implementations (like `claude_code.py`) or submit an Issue.
+Questions? Check existing Agent implementations (like `agents/claude_code/claude_code.py`) or submit an Issue.
