@@ -392,3 +392,84 @@ cursor:
 ---
 
 This design ensures that **the same dataset can be tested on all CLI Agents** while maintaining the authenticity of each Agent's memory system!
+
+## Cleanup and State Management
+
+### Clean Before Inject (Recommended)
+
+**Problem**: Running the same test multiple times without cleanup causes:
+- Duplicate Git commits (history pollution)
+- Incorrect test results (e.g., counting components twice)
+- Non-reproducible evaluation
+
+**Solution**: The `clean_before_inject` configuration ensures a clean state:
+
+```yaml
+# configs/agents.yaml
+claude_code:
+  clean_before_inject: true  # ✅ Clean existing project before each test
+```
+
+**Behavior**:
+1. Before injecting history, check if project directory exists
+2. If exists, delete entire directory (including .git)
+3. Create fresh directory and inject clean history
+4. Ensures reproducible test results
+
+**Example**:
+
+```bash
+# First run
+$ python scripts/run_test.py --agent claude_code --task c1_qa
+→ Injecting memory for Claude Code at /tmp/calmb_test_project
+→ Created 2 files
+→ Created 3 Git commits
+
+# Second run (with clean_before_inject=true)
+$ python scripts/run_test.py --agent claude_code --task c1_qa
+→ Cleaning existing project at /tmp/calmb_test_project
+→ Successfully cleaned up existing project
+→ Injecting memory for Claude Code at /tmp/calmb_test_project
+→ Created 2 files
+→ Created 3 Git commits
+```
+
+### Configuration Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `create_git_history` | true | Create Git commits from session history |
+| `create_files` | true | Create actual project files |
+| `clean_before_inject` | true | Clean existing project before injection |
+| `cleanup_git` | false | Remove .git after test (for space saving) |
+| `cleanup_full` | false | Remove entire project after test |
+
+### Recommended Configurations
+
+**For Development/Debugging**:
+```yaml
+clean_before_inject: true   # Clean before each run
+cleanup_git: false          # Keep Git for inspection
+cleanup_full: false         # Keep files for debugging
+```
+
+**For CI/CD**:
+```yaml
+clean_before_inject: true   # Ensure clean state
+cleanup_full: true          # Clean after test (save space)
+```
+
+**For Manual Testing**:
+```yaml
+clean_before_inject: false  # Keep existing state
+cleanup_full: false         # Inspect results manually
+```
+
+### Demo Script
+
+Run the demo to see the difference:
+
+```bash
+# See the effect of clean_before_inject
+python scripts/demo_cleanup.py --mode both
+```

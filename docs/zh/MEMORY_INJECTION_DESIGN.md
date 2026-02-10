@@ -392,3 +392,84 @@ cursor:
 ---
 
 这个设计确保了 **同一个数据集可以在所有 CLI Agent 上测试**，同时保持了每个 Agent 记忆系统的真实性！
+
+## 清理和状态管理
+
+### 注入前清理（推荐）
+
+**问题**：多次运行相同测试而不清理会导致：
+- Git 提交重复（历史污染）
+- 测试结果错误（例如，组件计数翻倍）
+- 评估结果不可重现
+
+**解决方案**：`clean_before_inject` 配置确保干净状态：
+
+```yaml
+# configs/agents.yaml
+claude_code:
+  clean_before_inject: true  # ✅ 每次测试前清理现有项目
+```
+
+**行为**：
+1. 注入历史前，检查项目目录是否存在
+2. 如果存在，删除整个目录（包括 .git）
+3. 创建新目录并注入干净的历史
+4. 确保测试结果可重现
+
+**示例**：
+
+```bash
+# 第一次运行
+$ python scripts/run_test.py --agent claude_code --task c1_qa
+→ Injecting memory for Claude Code at /tmp/calmb_test_project
+→ Created 2 files
+→ Created 3 Git commits
+
+# 第二次运行（启用 clean_before_inject）
+$ python scripts/run_test.py --agent claude_code --task c1_qa
+→ Cleaning existing project at /tmp/calmb_test_project
+→ Successfully cleaned up existing project
+→ Injecting memory for Claude Code at /tmp/calmb_test_project
+→ Created 2 files
+→ Created 3 Git commits
+```
+
+### 配置选项
+
+| 选项 | 默认值 | 说明 |
+|------|--------|------|
+| `create_git_history` | true | 从会话历史创建 Git 提交 |
+| `create_files` | true | 创建实际的项目文件 |
+| `clean_before_inject` | true | 注入前清理现有项目 |
+| `cleanup_git` | false | 测试后删除 .git（节省空间） |
+| `cleanup_full` | false | 测试后删除整个项目 |
+
+### 推荐配置
+
+**开发/调试**：
+```yaml
+clean_before_inject: true   # 每次运行前清理
+cleanup_git: false          # 保留 Git 以便检查
+cleanup_full: false         # 保留文件以便调试
+```
+
+**CI/CD**：
+```yaml
+clean_before_inject: true   # 确保干净状态
+cleanup_full: true          # 测试后清理（节省空间）
+```
+
+**手动测试**：
+```yaml
+clean_before_inject: false  # 保留现有状态
+cleanup_full: false         # 手动检查结果
+```
+
+### 演示脚本
+
+运行演示查看区别：
+
+```bash
+# 查看 clean_before_inject 的效果
+python scripts/demo_cleanup.py --mode both
+```

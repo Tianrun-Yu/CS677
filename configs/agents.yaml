@@ -19,6 +19,7 @@ claude_code:
   # Memory injection configuration
   create_git_history: true  # create Git history
   create_files: true  # create project files
+  clean_before_inject: true  # clean existing project before injecting (ensures clean state)
   cleanup_git: false  # do not cleanup Git after testing (for debugging)
   cleanup_full: false  # do not delete entire project after testing (for debugging)
 

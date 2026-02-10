@@ -35,7 +35,21 @@ class ClaudeCodeMemoryInjector(MemoryInjector):
         2. Creating Git history
         3. Returning a session summary for the test framework to add to prompts
         """
+        import shutil
+
         project_dir = Path(project_path)
+
+        # Clean up existing project to ensure clean state (if enabled)
+        if self.config.get("clean_before_inject", True):
+            if project_dir.exists():
+                print(f"  → Cleaning existing project at {project_path}")
+                try:
+                    shutil.rmtree(project_dir)
+                    print(f"  → Successfully cleaned up existing project")
+                except Exception as e:
+                    print(f"  ⚠ Warning: Could not fully clean project: {e}")
+                    # Continue anyway - we'll try to work with existing structure
+
         project_dir.mkdir(parents=True, exist_ok=True)
 
         print(f"  → Injecting memory for Claude Code at {project_path}")
