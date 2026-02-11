@@ -125,7 +125,7 @@ cat results/latest_summary.txt
 4. Add configuration in `configs/agents.yaml`
 5. Register in `scripts/run_test.py`
 
-See: [docs/ADD_AGENT.md](docs/ADD_AGENT.md)
+See: [docs/en/ADD_AGENT.md](docs/en/ADD_AGENT.md)
 
 #### Add New Task
 
@@ -135,7 +135,7 @@ See: [docs/ADD_AGENT.md](docs/ADD_AGENT.md)
 4. Prepare dataset JSON
 5. Register in `scripts/run_test.py`
 
-See: [docs/ADD_TASK.md](docs/ADD_TASK.md)
+See: [docs/en/ADD_TASK.md](docs/en/ADD_TASK.md)
 
 ### 📈 Evaluation Metrics
 
@@ -203,7 +203,7 @@ MIT License
 
 ### 🤝 Contributing
 
-Contributions welcome! See [CONTRIBUTING.md](docs/CONTRIBUTING.md)
+Contributions welcome! Please open an issue or pull request.
 
 ### 📮 Contact
 
@@ -304,7 +304,7 @@ cat results/latest_summary.txt
 4. 在 `configs/agents.yaml` 中添加配置
 5. 在 `scripts/run_test.py` 中注册
 
-详见：[docs/ADD_AGENT.md](docs/ADD_AGENT.md)
+详见：[docs/zh/ADD_AGENT.md](docs/zh/ADD_AGENT.md)
 
 #### 添加新的 Task
 
@@ -314,7 +314,7 @@ cat results/latest_summary.txt
 4. 准备数据集 JSON
 5. 在 `scripts/run_test.py` 中注册
 
-详见：[docs/ADD_TASK.md](docs/ADD_TASK.md)
+详见：[docs/zh/ADD_TASK.md](docs/zh/ADD_TASK.md)
 
 ### 🔬 记忆注入系统
 
@@ -336,4 +336,4 @@ MIT License
 
 ### 🤝 贡献
 
-欢迎贡献！请查看 [CONTRIBUTING.md](docs/CONTRIBUTING.md)
+欢迎贡献！请提交 issue 或 pull request。
