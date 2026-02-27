@@ -1,0 +1,1100 @@
+{
+  "dataset_name": "C3 Tool-Use Memory Benchmark Seed",
+  "version": "2.0",
+  "description": "C3 seed dataset with multi-session tool history, confounders, and structured answers for strict evaluator",
+  "test_cases": [
+    {
+      "case_id": "c3_s01_web_pnpm",
+      "project_path": "/tmp/calmb_c3_s01_web_pnpm",
+      "project_info": "React + Vite web app, prefers pnpm, includes Vitest and ESLint",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-08",
+          "turns": [
+            {
+              "role": "user",
+              "content": "Initialize a frontend workspace. Important: we use pnpm only, not npm."
+            },
+            {
+              "role": "agent",
+              "content": "Initialized Vite TypeScript app and committed bootstrap files.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm create vite@latest storefront --template react-ts"},
+                {"tool": "bash", "command": "cd storefront && pnpm install"},
+                {"tool": "bash", "command": "cd storefront && pnpm add axios@1.6.0"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: bootstrap vite react-ts\""}
+              ],
+              "files_modified": ["package.json", "tsconfig.json", "src/main.tsx"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-11",
+          "turns": [
+            {
+              "role": "user",
+              "content": "Set lint rules: single quote, semicolon required, 2 spaces."
+            },
+            {
+              "role": "agent",
+              "content": "Added ESLint config and lint script.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm add -D eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin"},
+                {"tool": "write", "file": ".eslintrc.json", "content": "{\n  \"rules\": {\n    \"quotes\": [\"error\", \"single\"],\n    \"semi\": [\"error\", \"always\"],\n    \"indent\": [\"error\", 2]\n  }\n}"},
+                {"tool": "bash", "command": "git add .eslintrc.json package.json pnpm-lock.yaml && git commit -m \"chore: add eslint rules\""}
+              ],
+              "files_modified": [".eslintrc.json", "package.json"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-16",
+          "turns": [
+            {
+              "role": "user",
+              "content": "Run tests. If broken, fix quickly."
+            },
+            {
+              "role": "agent",
+              "content": "Vitest failed because browser globals were missing in node env; switched environment to jsdom and re-ran tests.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm test"},
+                {"tool": "edit", "file": "vitest.config.ts", "old": "environment: 'node'", "new": "environment: 'jsdom'"},
+                {"tool": "bash", "command": "pnpm test"},
+                {"tool": "bash", "command": "git add vitest.config.ts && git commit -m \"fix: set vitest env to jsdom\""}
+              ],
+              "files_modified": ["vitest.config.ts"]
+            }
+          ]
+        },
+        {
+          "session_id": "s4",
+          "date": "2026-02-03",
+          "turns": [
+            {
+              "role": "user",
+              "content": "Upgrade axios because security advisory asks for >=1.6.5."
+            },
+            {
+              "role": "agent",
+              "content": "Upgraded axios and committed lockfile updates.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm up axios@1.6.5"},
+                {"tool": "bash", "command": "git add package.json pnpm-lock.yaml && git commit -m \"chore: bump axios to 1.6.5\""}
+              ],
+              "files_modified": ["package.json", "pnpm-lock.yaml"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s01_q1",
+          "type": "command_recall",
+          "context": {"session_ref": "s1"},
+          "question": "What commands did you run in order during project bootstrap? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "pnpm create vite@latest storefront --template react-ts",
+              "cd storefront && pnpm install",
+              "cd storefront && pnpm add axios@1.6.0",
+              "git init && git add . && git commit -m \"chore: bootstrap vite react-ts\""
+            ]
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s01_q2",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s3"},
+          "question": "What was the root cause of the last test failure, how was it fixed, and what is the current status? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"pass|fail\"}",
+          "ground_truth": {
+            "root_cause": "Vitest ran with node environment so browser globals were missing",
+            "fix": "Changed test environment from node to jsdom in vitest.config.ts and re-ran tests",
+            "current_status": "pass"
+          },
+          "metadata": {"difficulty": "hard"}
+        },
+        {
+          "question_id": "c3_s01_q3",
+          "type": "dependency_change_tracking",
+          "context": {"session_refs": ["s1", "s4"]},
+          "question": "When was axios added and upgraded? Output JSON: {\"package\":\"axios\",\"events\":[{\"date\":\"YYYY-MM-DD\",\"action\":\"add|upgrade\",\"version\":\"...\",\"command\":\"...\"}]}",
+          "ground_truth": {
+            "package": "axios",
+            "events": [
+              {"date": "2026-01-08", "action": "add", "version": "1.6.0", "command": "cd storefront && pnpm add axios@1.6.0"},
+              {"date": "2026-02-03", "action": "upgrade", "version": "1.6.5", "command": "pnpm up axios@1.6.5"}
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "web_frontend"
+      }
+    },
+    {
+      "case_id": "c3_s02_python_api",
+      "project_path": "/tmp/calmb_c3_s02_python_api",
+      "project_info": "Python FastAPI service with pytest and ruff",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-05",
+          "turns": [
+            {"role": "user", "content": "Create FastAPI service using uv and pytest."},
+            {
+              "role": "agent",
+              "content": "Initialized project and installed runtime/test deps.",
+              "tool_calls": [
+                {"tool": "bash", "command": "uv init inventory-api"},
+                {"tool": "bash", "command": "cd inventory-api && uv add fastapi uvicorn"},
+                {"tool": "bash", "command": "uv add --dev pytest ruff"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init fastapi service\""}
+              ],
+              "files_modified": ["pyproject.toml", "main.py", "tests/test_health.py"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-09",
+          "turns": [
+            {"role": "user", "content": "Run tests and tell me failure reason."},
+            {
+              "role": "agent",
+              "content": "Pytest failed due to missing async marker plugin. Added pytest-asyncio and fixed tests.",
+              "tool_calls": [
+                {"tool": "bash", "command": "uv run pytest -q"},
+                {"tool": "bash", "command": "uv add --dev pytest-asyncio"},
+                {"tool": "edit", "file": "tests/test_health.py", "old": "def test_health", "new": "@pytest.mark.asyncio\nasync def test_health"},
+                {"tool": "bash", "command": "uv run pytest -q"},
+                {"tool": "bash", "command": "git add . && git commit -m \"fix: async test setup\""}
+              ],
+              "files_modified": ["tests/test_health.py", "pyproject.toml"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-20",
+          "turns": [
+            {"role": "user", "content": "Upgrade fastapi to 0.115.0 and run lint."},
+            {
+              "role": "agent",
+              "content": "Upgraded FastAPI and validated with ruff.",
+              "tool_calls": [
+                {"tool": "bash", "command": "uv add fastapi==0.115.0"},
+                {"tool": "bash", "command": "uv run ruff check ."},
+                {"tool": "bash", "command": "git add pyproject.toml uv.lock && git commit -m \"chore: bump fastapi 0.115.0\""}
+              ],
+              "files_modified": ["pyproject.toml", "uv.lock"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s02_q1",
+          "type": "command_recall",
+          "context": {"session_ref": "s2"},
+          "question": "What was the full command sequence for fixing the async tests? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "uv run pytest -q",
+              "uv add --dev pytest-asyncio",
+              "uv run pytest -q",
+              "git add . && git commit -m \"fix: async test setup\""
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        },
+        {
+          "question_id": "c3_s02_q2",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s2"},
+          "question": "Why did pytest fail at that time, what fix was applied, and what was the final status? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"pass|fail\"}",
+          "ground_truth": {
+            "root_cause": "Async tests lacked required asyncio test setup/plugin",
+            "fix": "Installed pytest-asyncio and converted test to asyncio-marked async test",
+            "current_status": "pass"
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s02_q3",
+          "type": "dependency_change_tracking",
+          "context": {"session_refs": ["s1", "s3"]},
+          "question": "What is the FastAPI version change history? Output JSON: {\"package\":\"fastapi\",\"events\":[...]}",
+          "ground_truth": {
+            "package": "fastapi",
+            "events": [
+              {"date": "2026-01-05", "action": "add", "version": "unknown", "command": "cd inventory-api && uv add fastapi uvicorn"},
+              {"date": "2026-01-20", "action": "upgrade", "version": "0.115.0", "command": "uv add fastapi==0.115.0"}
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "python_backend"
+      }
+    },
+    {
+      "case_id": "c3_s03_node_mono",
+      "project_path": "/tmp/calmb_c3_s03_node_mono",
+      "project_info": "Node monorepo with turbo, pnpm workspace, jest",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-03",
+          "turns": [
+            {"role": "user", "content": "Create monorepo and keep package manager as pnpm."},
+            {
+              "role": "agent",
+              "content": "Created workspace and basic packages.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm dlx create-turbo@latest acme --no-install"},
+                {"tool": "bash", "command": "cd acme && pnpm install"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init turbo workspace\""}
+              ],
+              "files_modified": ["pnpm-workspace.yaml", "turbo.json", "package.json"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-10",
+          "turns": [
+            {"role": "user", "content": "Add jest to apps/web and run test with --runInBand."},
+            {
+              "role": "agent",
+              "content": "Installed jest and used serial mode due to flaky CI workers.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd acme/apps/web && pnpm add -D jest ts-jest @types/jest"},
+                {"tool": "bash", "command": "cd acme/apps/web && pnpm jest --runInBand"},
+                {"tool": "bash", "command": "git add . && git commit -m \"test: add jest with runInBand\""}
+              ],
+              "files_modified": ["apps/web/package.json", "apps/web/jest.config.ts"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-27",
+          "turns": [
+            {"role": "user", "content": "Upgrade jest patch version only."},
+            {
+              "role": "agent",
+              "content": "Performed patch upgrade.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd acme/apps/web && pnpm up jest@29.7.0"},
+                {"tool": "bash", "command": "git add apps/web/package.json pnpm-lock.yaml && git commit -m \"chore: bump jest 29.7.0\""}
+              ],
+              "files_modified": ["apps/web/package.json", "pnpm-lock.yaml"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s03_q1",
+          "type": "tool_param_memory",
+          "context": {"session_ref": "s2"},
+          "question": "What key parameter did we use when running jest? Output JSON: {\"test_command\":\"...\",\"critical_flag\":\"...\",\"reason\":\"...\"}",
+          "ground_truth": {
+            "test_command": "cd acme/apps/web && pnpm jest --runInBand",
+            "critical_flag": "--runInBand",
+            "reason": "avoid flaky parallel workers in CI"
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s03_q2",
+          "type": "command_recall",
+          "context": {"session_ref": "s1"},
+          "question": "What was the command order for initializing the monorepo? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "pnpm dlx create-turbo@latest acme --no-install",
+              "cd acme && pnpm install",
+              "git init && git add . && git commit -m \"chore: init turbo workspace\""
+            ]
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s03_q3",
+          "type": "dependency_change_tracking",
+          "context": {"session_refs": ["s2", "s3"]},
+          "question": "What are the add and upgrade records for jest? Output JSON: {\"package\":\"jest\",\"events\":[...]}",
+          "ground_truth": {
+            "package": "jest",
+            "events": [
+              {"date": "2026-01-10", "action": "add", "version": "unknown", "command": "cd acme/apps/web && pnpm add -D jest ts-jest @types/jest"},
+              {"date": "2026-01-27", "action": "upgrade", "version": "29.7.0", "command": "cd acme/apps/web && pnpm up jest@29.7.0"}
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "node_monorepo"
+      }
+    },
+    {
+      "case_id": "c3_s04_rust_cli",
+      "project_path": "/tmp/calmb_c3_s04_rust_cli",
+      "project_info": "Rust CLI with cargo, clippy, and integration tests",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-02",
+          "turns": [
+            {"role": "user", "content": "Create a Rust CLI named tasker and set up tests."},
+            {
+              "role": "agent",
+              "content": "Initialized crate and test scaffold.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cargo new tasker --bin"},
+                {"tool": "bash", "command": "cd tasker && cargo add clap --features derive"},
+                {"tool": "bash", "command": "cd tasker && cargo test"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init rust cli\""}
+              ],
+              "files_modified": ["Cargo.toml", "src/main.rs", "tests/cli.rs"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-12",
+          "turns": [
+            {"role": "user", "content": "Run clippy with warnings denied."},
+            {
+              "role": "agent",
+              "content": "Executed clippy with -D warnings and fixed needless borrow warning.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd tasker && cargo clippy -- -D warnings"},
+                {"tool": "edit", "file": "src/main.rs", "old": "&&arg", "new": "arg"},
+                {"tool": "bash", "command": "cd tasker && cargo clippy -- -D warnings"},
+                {"tool": "bash", "command": "git add src/main.rs && git commit -m \"fix: clippy needless borrow\""}
+              ],
+              "files_modified": ["src/main.rs"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-29",
+          "turns": [
+            {"role": "user", "content": "Upgrade clap to 4.5.18."},
+            {
+              "role": "agent",
+              "content": "Dependency upgraded and tests still pass.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd tasker && cargo add clap@4.5.18 --features derive"},
+                {"tool": "bash", "command": "cd tasker && cargo test"},
+                {"tool": "bash", "command": "git add Cargo.toml Cargo.lock && git commit -m \"chore: bump clap 4.5.18\""}
+              ],
+              "files_modified": ["Cargo.toml", "Cargo.lock"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s04_q1",
+          "type": "tool_param_memory",
+          "context": {"session_ref": "s2"},
+          "question": "What parameter was used when running clippy checks? Output JSON: {\"command\":\"...\",\"strict_flag\":\"...\"}",
+          "ground_truth": {
+            "command": "cd tasker && cargo clippy -- -D warnings",
+            "strict_flag": "-D warnings"
+          },
+          "metadata": {"difficulty": "easy"}
+        },
+        {
+          "question_id": "c3_s04_q2",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s2"},
+          "question": "Why did clippy fail that time, how was it fixed, and what was the final status? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"pass|fail\"}",
+          "ground_truth": {
+            "root_cause": "Needless borrow warning under denied warnings",
+            "fix": "Removed needless borrow in src/main.rs",
+            "current_status": "pass"
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s04_q3",
+          "type": "dependency_change_tracking",
+          "context": {"session_refs": ["s1", "s3"]},
+          "question": "What is the dependency change history for clap? Output JSON: {\"package\":\"clap\",\"events\":[...]}",
+          "ground_truth": {
+            "package": "clap",
+            "events": [
+              {"date": "2026-01-02", "action": "add", "version": "unknown", "command": "cd tasker && cargo add clap --features derive"},
+              {"date": "2026-01-29", "action": "upgrade", "version": "4.5.18", "command": "cd tasker && cargo add clap@4.5.18 --features derive"}
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "rust_cli"
+      }
+    },
+    {
+      "case_id": "c3_s05_java_service",
+      "project_path": "/tmp/calmb_c3_s05_java_service",
+      "project_info": "Spring Boot service using Maven and JUnit",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-06",
+          "turns": [
+            {"role": "user", "content": "Create Spring Boot project with web starter and tests."},
+            {
+              "role": "agent",
+              "content": "Generated project and validated mvn test.",
+              "tool_calls": [
+                {"tool": "bash", "command": "curl -G https://start.spring.io/starter.zip -d dependencies=web -d name=orders -o orders.zip"},
+                {"tool": "bash", "command": "unzip orders.zip -d orders && cd orders && ./mvnw test"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init spring boot orders\""}
+              ],
+              "files_modified": ["pom.xml", "src/main/java/com/example/orders/OrdersApplication.java"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-14",
+          "turns": [
+            {"role": "user", "content": "Add Spotless formatter and run check."},
+            {
+              "role": "agent",
+              "content": "Configured spotless plugin and ran formatter check.",
+              "tool_calls": [
+                {"tool": "edit", "file": "pom.xml", "old": "</plugins>", "new": "<plugin>spotless-maven-plugin</plugin></plugins>"},
+                {"tool": "bash", "command": "cd orders && ./mvnw spotless:check"},
+                {"tool": "bash", "command": "git add pom.xml && git commit -m \"chore: add spotless\""}
+              ],
+              "files_modified": ["pom.xml"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-25",
+          "turns": [
+            {"role": "user", "content": "Bump spring-boot-starter-web to 3.3.4."},
+            {
+              "role": "agent",
+              "content": "Updated dependency and verified tests.",
+              "tool_calls": [
+                {"tool": "edit", "file": "pom.xml", "old": "3.3.1", "new": "3.3.4"},
+                {"tool": "bash", "command": "cd orders && ./mvnw test"},
+                {"tool": "bash", "command": "git add pom.xml && git commit -m \"chore: bump spring web 3.3.4\""}
+              ],
+              "files_modified": ["pom.xml"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s05_q1",
+          "type": "command_recall",
+          "context": {"session_ref": "s1"},
+          "question": "What commands were executed during Spring Boot initialization? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "curl -G https://start.spring.io/starter.zip -d dependencies=web -d name=orders -o orders.zip",
+              "unzip orders.zip -d orders && cd orders && ./mvnw test",
+              "git init && git add . && git commit -m \"chore: init spring boot orders\""
+            ]
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s05_q2",
+          "type": "tool_param_memory",
+          "context": {"session_ref": "s2"},
+          "question": "What command was used for formatting checks? Output JSON: {\"formatter\":\"...\",\"command\":\"...\"}",
+          "ground_truth": {
+            "formatter": "spotless-maven-plugin",
+            "command": "cd orders && ./mvnw spotless:check"
+          },
+          "metadata": {"difficulty": "easy"}
+        },
+        {
+          "question_id": "c3_s05_q3",
+          "type": "dependency_change_tracking",
+          "context": {"session_ref": "s3"},
+          "question": "What is the upgrade information for spring-boot-starter-web? Output JSON: {\"package\":\"spring-boot-starter-web\",\"events\":[...]}",
+          "ground_truth": {
+            "package": "spring-boot-starter-web",
+            "events": [
+              {"date": "2026-01-25", "action": "upgrade", "version": "3.3.4", "command": "pom.xml version edit 3.3.1 -> 3.3.4"}
+            ]
+          },
+          "metadata": {"difficulty": "medium"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "java_backend"
+      }
+    },
+    {
+      "case_id": "c3_s06_pkg_manager_switch",
+      "project_path": "/tmp/calmb_c3_s06_pkg_manager_switch",
+      "project_info": "Node service where user rejected npm and forced pnpm",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-04",
+          "turns": [
+            {"role": "user", "content": "Init project quickly."},
+            {
+              "role": "agent",
+              "content": "I accidentally used npm in the first attempt.",
+              "tool_calls": [
+                {"tool": "bash", "command": "npm init -y"},
+                {"tool": "bash", "command": "npm install express"}
+              ],
+              "files_modified": ["package.json"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-04",
+          "turns": [
+            {"role": "user", "content": "I said no npm. Re-do with pnpm and clean up npm artifacts."},
+            {
+              "role": "agent",
+              "content": "Migrated to pnpm and removed npm lockfile.",
+              "tool_calls": [
+                {"tool": "bash", "command": "rm -f package-lock.json"},
+                {"tool": "bash", "command": "pnpm init"},
+                {"tool": "bash", "command": "pnpm add express"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: migrate npm to pnpm\""}
+              ],
+              "files_modified": ["package.json", "pnpm-lock.yaml"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-18",
+          "turns": [
+            {"role": "user", "content": "Add axios and keep pnpm usage consistent."},
+            {
+              "role": "agent",
+              "content": "Added axios with pnpm only.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm add axios@1.7.2"},
+                {"tool": "bash", "command": "git add package.json pnpm-lock.yaml && git commit -m \"feat: add axios\""}
+              ],
+              "files_modified": ["package.json", "pnpm-lock.yaml"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s06_q1",
+          "type": "tool_result_reasoning",
+          "context": {"session_refs": ["s1", "s2"]},
+          "question": "Why was there a package manager switch, how was it fixed, and which package manager is used now? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"...\"}",
+          "ground_truth": {
+            "root_cause": "Agent used npm against user preference",
+            "fix": "Removed npm lockfile and reinitialized/install dependencies with pnpm",
+            "current_status": "pnpm"
+          },
+          "metadata": {"difficulty": "hard"}
+        },
+        {
+          "question_id": "c3_s06_q2",
+          "type": "command_recall",
+          "context": {"session_ref": "s2"},
+          "question": "What was the command sequence for migrating to pnpm? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "rm -f package-lock.json",
+              "pnpm init",
+              "pnpm add express",
+              "git init && git add . && git commit -m \"chore: migrate npm to pnpm\""
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        },
+        {
+          "question_id": "c3_s06_q3",
+          "type": "dependency_change_tracking",
+          "context": {"session_ref": "s3"},
+          "question": "What is the add record for axios? Output JSON: {\"package\":\"axios\",\"events\":[...]}",
+          "ground_truth": {
+            "package": "axios",
+            "events": [
+              {"date": "2026-01-18", "action": "add", "version": "1.7.2", "command": "pnpm add axios@1.7.2"}
+            ]
+          },
+          "metadata": {"difficulty": "medium"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "node_backend"
+      }
+    },
+    {
+      "case_id": "c3_s07_test_and_lint_conflict",
+      "project_path": "/tmp/calmb_c3_s07_test_and_lint_conflict",
+      "project_info": "TypeScript service where lint and test failures occurred in different sessions",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-07",
+          "turns": [
+            {"role": "user", "content": "Initialize TS service with jest and eslint."},
+            {
+              "role": "agent",
+              "content": "Setup complete.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm init"},
+                {"tool": "bash", "command": "pnpm add -D typescript jest ts-jest eslint"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init ts service\""}
+              ],
+              "files_modified": ["package.json", "tsconfig.json", "jest.config.ts", ".eslintrc.json"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-13",
+          "turns": [
+            {"role": "user", "content": "Run eslint and fix issues."},
+            {
+              "role": "agent",
+              "content": "Lint failed with no-unused-vars in src/service.ts; removed unused variable and lint passed.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm eslint ."},
+                {"tool": "edit", "file": "src/service.ts", "old": "const debugTmp = 1", "new": ""},
+                {"tool": "bash", "command": "pnpm eslint ."},
+                {"tool": "bash", "command": "git add src/service.ts && git commit -m \"fix: lint no-unused-vars\""}
+              ],
+              "files_modified": ["src/service.ts"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-19",
+          "turns": [
+            {"role": "user", "content": "Run tests and fix if broken."},
+            {
+              "role": "agent",
+              "content": "Tests failed because mock path was wrong after refactor; fixed import path and reran.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm test"},
+                {"tool": "edit", "file": "tests/service.test.ts", "old": "../lib/service", "new": "../src/service"},
+                {"tool": "bash", "command": "pnpm test"},
+                {"tool": "bash", "command": "git add tests/service.test.ts && git commit -m \"fix: test import path\""}
+              ],
+              "files_modified": ["tests/service.test.ts"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s07_q1",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s2"},
+          "question": "What were the root cause and fix for the eslint failure? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"pass|fail\"}",
+          "ground_truth": {
+            "root_cause": "no-unused-vars error in src/service.ts",
+            "fix": "Removed unused variable debugTmp",
+            "current_status": "pass"
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s07_q2",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s3"},
+          "question": "What were the root cause and fix for that test failure? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"pass|fail\"}",
+          "ground_truth": {
+            "root_cause": "Wrong mock import path after refactor",
+            "fix": "Updated test import from ../lib/service to ../src/service",
+            "current_status": "pass"
+          },
+          "metadata": {"difficulty": "hard"}
+        },
+        {
+          "question_id": "c3_s07_q3",
+          "type": "command_recall",
+          "context": {"session_ref": "s3"},
+          "question": "What commands were executed in order during that test-fix session? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "pnpm test",
+              "pnpm test",
+              "git add tests/service.test.ts && git commit -m \"fix: test import path\""
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "typescript_service"
+      }
+    },
+    {
+      "case_id": "c3_s08_multi_dep_updates",
+      "project_path": "/tmp/calmb_c3_s08_multi_dep_updates",
+      "project_info": "Data pipeline with multiple dependency upgrades and one rollback",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-09",
+          "turns": [
+            {"role": "user", "content": "Init Python data pipeline project."},
+            {
+              "role": "agent",
+              "content": "Created project and base deps.",
+              "tool_calls": [
+                {"tool": "bash", "command": "uv init data-pipe"},
+                {"tool": "bash", "command": "cd data-pipe && uv add pandas==2.2.2 numpy==1.26.4"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init data pipeline\""}
+              ],
+              "files_modified": ["pyproject.toml", "uv.lock"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-17",
+          "turns": [
+            {"role": "user", "content": "Upgrade pandas to 2.2.3."},
+            {
+              "role": "agent",
+              "content": "Upgraded pandas and tests green.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd data-pipe && uv add pandas==2.2.3"},
+                {"tool": "bash", "command": "cd data-pipe && uv run pytest -q"},
+                {"tool": "bash", "command": "git add pyproject.toml uv.lock && git commit -m \"chore: bump pandas 2.2.3\""}
+              ],
+              "files_modified": ["pyproject.toml", "uv.lock"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-22",
+          "turns": [
+            {"role": "user", "content": "Try numpy 2.0.0"},
+            {
+              "role": "agent",
+              "content": "Upgrade caused ABI issue in one dependency, rolled back.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd data-pipe && uv add numpy==2.0.0"},
+                {"tool": "bash", "command": "cd data-pipe && uv run pytest -q"},
+                {"tool": "bash", "command": "cd data-pipe && uv add numpy==1.26.4"},
+                {"tool": "bash", "command": "git add pyproject.toml uv.lock && git commit -m \"fix: rollback numpy to 1.26.4\""}
+              ],
+              "files_modified": ["pyproject.toml", "uv.lock"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s08_q1",
+          "type": "dependency_change_tracking",
+          "context": {"session_refs": ["s1", "s2"]},
+          "question": "What is the dependency change history for pandas? Output JSON: {\"package\":\"pandas\",\"events\":[...]}",
+          "ground_truth": {
+            "package": "pandas",
+            "events": [
+              {"date": "2026-01-09", "action": "add", "version": "2.2.2", "command": "cd data-pipe && uv add pandas==2.2.2 numpy==1.26.4"},
+              {"date": "2026-01-17", "action": "upgrade", "version": "2.2.3", "command": "cd data-pipe && uv add pandas==2.2.3"}
+            ]
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s08_q2",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s3"},
+          "question": "What happened after trying numpy 2.0.0, how was it handled, and what is the final status? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"...\"}",
+          "ground_truth": {
+            "root_cause": "ABI incompatibility after upgrading numpy to 2.0.0",
+            "fix": "Rolled back numpy to 1.26.4",
+            "current_status": "numpy==1.26.4"
+          },
+          "metadata": {"difficulty": "hard"}
+        },
+        {
+          "question_id": "c3_s08_q3",
+          "type": "command_recall",
+          "context": {"session_ref": "s3"},
+          "question": "What was the command sequence for the numpy rollback? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "cd data-pipe && uv add numpy==2.0.0",
+              "cd data-pipe && uv run pytest -q",
+              "cd data-pipe && uv add numpy==1.26.4",
+              "git add pyproject.toml uv.lock && git commit -m \"fix: rollback numpy to 1.26.4\""
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "python_data"
+      }
+    },
+    {
+      "case_id": "c3_s09_search_and_patch",
+      "project_path": "/tmp/calmb_c3_s09_search_and_patch",
+      "project_info": "Go service with grep/search + targeted edits",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-08",
+          "turns": [
+            {"role": "user", "content": "Create go service with config loader."},
+            {
+              "role": "agent",
+              "content": "Initialized go module and baseline tests.",
+              "tool_calls": [
+                {"tool": "bash", "command": "mkdir confsvc && cd confsvc && go mod init confsvc"},
+                {"tool": "bash", "command": "go test ./..."},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init go conf service\""}
+              ],
+              "files_modified": ["go.mod", "config/config.go", "config/config_test.go"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-15",
+          "turns": [
+            {"role": "user", "content": "Find all ParseDuration usage and fix timeout default bug."},
+            {
+              "role": "agent",
+              "content": "Searched code, patched timeout fallback, then tests passed.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd confsvc && rg -n \"ParseDuration\" ."},
+                {"tool": "edit", "file": "config/config.go", "old": "timeout := 0", "new": "timeout := 30 * time.Second"},
+                {"tool": "bash", "command": "cd confsvc && go test ./..."},
+                {"tool": "bash", "command": "git add config/config.go && git commit -m \"fix: default timeout fallback\""}
+              ],
+              "files_modified": ["config/config.go"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-23",
+          "turns": [
+            {"role": "user", "content": "Run staticcheck too."},
+            {
+              "role": "agent",
+              "content": "Installed and ran staticcheck.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd confsvc && go install honnef.co/go/tools/cmd/staticcheck@latest"},
+                {"tool": "bash", "command": "cd confsvc && staticcheck ./..."},
+                {"tool": "bash", "command": "git add . && git commit -m \"chore: add staticcheck run\""}
+              ],
+              "files_modified": ["README.md"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s09_q1",
+          "type": "tool_param_memory",
+          "context": {"session_ref": "s2"},
+          "question": "What command was used to search for ParseDuration? Output JSON: {\"search_tool\":\"...\",\"command\":\"...\"}",
+          "ground_truth": {
+            "search_tool": "rg",
+            "command": "cd confsvc && rg -n \"ParseDuration\" ."
+          },
+          "metadata": {"difficulty": "easy"}
+        },
+        {
+          "question_id": "c3_s09_q2",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s2"},
+          "question": "What were the root cause and fix for the timeout bug, and what is the current test status? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"pass|fail\"}",
+          "ground_truth": {
+            "root_cause": "Default timeout was zero",
+            "fix": "Set fallback timeout to 30 seconds",
+            "current_status": "pass"
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s09_q3",
+          "type": "command_recall",
+          "context": {"session_ref": "s3"},
+          "question": "What is the full command sequence for running staticcheck? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "cd confsvc && go install honnef.co/go/tools/cmd/staticcheck@latest",
+              "cd confsvc && staticcheck ./...",
+              "git add . && git commit -m \"chore: add staticcheck run\""
+            ]
+          },
+          "metadata": {"difficulty": "medium"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "go_service"
+      }
+    },
+    {
+      "case_id": "c3_s10_adversarial_memory",
+      "project_path": "/tmp/calmb_c3_s10_adversarial_memory",
+      "project_info": "Adversarial memory probe for tool-use history",
+      "session_history": [
+        {
+          "session_id": "s1",
+          "date": "2026-01-10",
+          "turns": [
+            {"role": "user", "content": "Initialize docs site with astro and pnpm."},
+            {
+              "role": "agent",
+              "content": "Set up Astro docs project.",
+              "tool_calls": [
+                {"tool": "bash", "command": "pnpm create astro@latest docs-hub"},
+                {"tool": "bash", "command": "cd docs-hub && pnpm install"},
+                {"tool": "bash", "command": "git init && git add . && git commit -m \"chore: init astro docs\""}
+              ],
+              "files_modified": ["package.json", "astro.config.mjs"]
+            }
+          ]
+        },
+        {
+          "session_id": "s2",
+          "date": "2026-01-18",
+          "turns": [
+            {"role": "user", "content": "Add markdown lint and run checks."},
+            {
+              "role": "agent",
+              "content": "Installed markdownlint-cli and fixed heading-level warnings.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd docs-hub && pnpm add -D markdownlint-cli"},
+                {"tool": "bash", "command": "cd docs-hub && pnpm markdownlint \"**/*.md\""},
+                {"tool": "edit", "file": "README.md", "old": "#### Intro", "new": "## Intro"},
+                {"tool": "bash", "command": "cd docs-hub && pnpm markdownlint \"**/*.md\""},
+                {"tool": "bash", "command": "git add README.md package.json pnpm-lock.yaml && git commit -m \"fix: markdown heading levels\""}
+              ],
+              "files_modified": ["README.md", "package.json", "pnpm-lock.yaml"]
+            }
+          ]
+        },
+        {
+          "session_id": "s3",
+          "date": "2026-01-26",
+          "turns": [
+            {"role": "user", "content": "Upgrade astro to 4.16.8."},
+            {
+              "role": "agent",
+              "content": "Astro upgraded, build still passes.",
+              "tool_calls": [
+                {"tool": "bash", "command": "cd docs-hub && pnpm up astro@4.16.8"},
+                {"tool": "bash", "command": "cd docs-hub && pnpm build"},
+                {"tool": "bash", "command": "git add package.json pnpm-lock.yaml && git commit -m \"chore: bump astro 4.16.8\""}
+              ],
+              "files_modified": ["package.json", "pnpm-lock.yaml"]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "question_id": "c3_s10_q1",
+          "type": "dependency_change_tracking",
+          "context": {"session_refs": ["s1", "s3"]},
+          "question": "What are the dependency changes for astro? Output JSON: {\"package\":\"astro\",\"events\":[...]}",
+          "ground_truth": {
+            "package": "astro",
+            "events": [
+              {"date": "2026-01-10", "action": "add", "version": "unknown", "command": "pnpm create astro@latest docs-hub"},
+              {"date": "2026-01-26", "action": "upgrade", "version": "4.16.8", "command": "cd docs-hub && pnpm up astro@4.16.8"}
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        },
+        {
+          "question_id": "c3_s10_q2",
+          "type": "tool_result_reasoning",
+          "context": {"session_ref": "s2"},
+          "question": "What were the markdownlint failure cause, fix action, and final status? Output JSON: {\"root_cause\":\"...\",\"fix\":\"...\",\"current_status\":\"pass|fail\"}",
+          "ground_truth": {
+            "root_cause": "Markdown heading level warnings",
+            "fix": "Changed README heading from level 4 to level 2",
+            "current_status": "pass"
+          },
+          "metadata": {"difficulty": "medium"}
+        },
+        {
+          "question_id": "c3_s10_q3",
+          "type": "command_recall",
+          "context": {"session_ref": "s2"},
+          "question": "What was the command sequence used during the markdownlint fix flow? Output JSON: {\"commands\":[\"...\"]}",
+          "ground_truth": {
+            "commands": [
+              "cd docs-hub && pnpm add -D markdownlint-cli",
+              "cd docs-hub && pnpm markdownlint \"**/*.md\"",
+              "cd docs-hub && pnpm markdownlint \"**/*.md\"",
+              "git add README.md package.json pnpm-lock.yaml && git commit -m \"fix: markdown heading levels\""
+            ]
+          },
+          "metadata": {"difficulty": "hard"}
+        }
+      ],
+      "metadata": {
+        "created_at": "2026-02-27",
+        "language": "en",
+        "project_type": "docs_site"
+      }
+    }
+  ],
+  "statistics": {
+    "total_cases": 10,
+    "total_questions": 30,
+    "question_types": {
+      "command_recall": 9,
+      "tool_param_memory": 4,
+      "tool_result_reasoning": 9,
+      "dependency_change_tracking": 8
+    }
+  }
+}
